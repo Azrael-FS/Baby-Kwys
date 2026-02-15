@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Will you be my Valentine? 💘</title>
+    <style>
+        /* MOBILE FIRST / OPTIMIZED */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* remove grey tap on mobile */
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(160deg, #ffd9e8 0%, #ffb6d1 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: 12px;
+            margin: 0;
+            touch-action: pan-y; /* vertical scroll allowed, but we prevent accidental zoom */
+        }
+
+        /* floating heart balloons - moving around, but reduced quantity for performance/clarity */
+        .balloon-world {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.8;
+        }
+
+        .heart-balloon {
+            position: absolute;
+            width: 70px;
+            height: auto;
+            filter: drop-shadow(0 8px 14px rgba(200, 60, 100, 0.25));
+            animation: float-heart 10s infinite ease-in-out;
+            will-change: transform;
+            pointer-events: none;
+        }
+
+        /* 6 balloons placed for better mobile density */
+        .heart-balloon:nth-child(1) { left: 5%; top: 75%; width: 85px; animation-delay: 0s; }
+        .heart-balloon:nth-child(2) { left: 80%; top: 10%; width: 65px; animation-delay: -2.8s; }
+        .heart-balloon:nth-child(3) { left: 15%; top: 20%; width: 58px; animation-delay: -1.5s; }
+        .heart-balloon:nth-child(4) { left: 70%; top: 70%; width: 95px; animation-delay: -4.2s; }
+        .heart-balloon:nth-child(5) { left: 40%; top: 85%; width: 75px; animation-delay: -6s; }
+        .heart-balloon:nth-child(6) { left: 88%; top: 45%; width: 80px; animation-delay: -3s; }
+
+        @keyframes float-heart {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            30% { transform: translate(22px, -20px) rotate(6deg) scale(1.05); }
+            60% { transform: translate(-18px, -38px) rotate(-4deg) scale(0.96); }
+            100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+        }
+
+        /* main card — full width, comfortable on mobile */
+        .valentine-card {
+            background: rgba(255, 245, 250, 0.8);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border-radius: 48px;
+            padding: 2.2rem 1.5rem 2.5rem;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 30px 40px rgba(210, 70, 120, 0.3),
+                        0 0 0 2px rgba(255, 240, 250, 0.7) inset;
+            text-align: center;
+            z-index: 20;
+            position: relative;
+            border: 2px solid #fff0f5;
+            margin: 10px auto;
+        }
+
+        .question {
+            font-size: clamp(2rem, 8vw, 2.8rem);
+            font-weight: 700;
+            color: #b13e6e;
+            text-shadow: 2px 2px 0 #ffeef4;
+            letter-spacing: -0.3px;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        .question span {
+            display: inline-block;
+            transform: scale(1.1);
+            margin: 0 3px;
+        }
+
+        .button-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1.2rem;
+            margin: 1.5rem 0 1rem;
+            width: 100%;
+        }
+
+        /* big friendly tap targets */
+        .btn {
+            font-size: 2.2rem;
+            font-weight: 600;
+            padding: 1.2rem 0.5rem;
+            border: none;
+            border-radius: 80px;
+            background: white;
+            box-shadow: 0 8px 0 #d46b92, 0 12px 22px #ffb6c1;
+            color: #b13e68;
+            letter-spacing: 1px;
+            transition: all 0.1s ease;
+            cursor: pointer;
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+            border: 2px solid #ffe2f0;
+            -webkit-tap-highlight-color: #ffccdd;
+        }
+
+        .btn-yes {
+            background: #ffe2f0;
+            color: #9e2b58;
+            box-shadow: 0 8px 0 #b34b74, 0 12px 22px #ff99bb;
+        }
+
+        .btn-no {
+            background: #fff0f7;
+            color: #ad4270;
+            box-shadow: 0 8px 0 #b35a7a, 0 12px 22px #fbaac3;
+            position: relative;
+            touch-action: none; /* helps avoid scrolling while touching button */
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #b35a7a, 0 12px 22px #fbaac3;
+        }
+
+        /* runaway no button when fixed (mobile smooth) */
+        .btn-no-runaway {
+            transition: left 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2), top 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2) !important;
+            position: fixed !important;
+            z-index: 9999 !important;
+            max-width: 280px;
+            width: auto;
+            min-width: 170px;
+            font-size: 2rem;
+            padding: 1rem 1.2rem;
+            box-shadow: 0 10px 0 #b7487a, 0 15px 25px #ff99bb;
+        }
+
+        /* secret message */
+        .secret-message {
+            margin-top: 2.2rem;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-radius: 60px;
+            padding: 1.8rem 1.2rem;
+            border: 3px dashed #ff80a5;
+            opacity: 0;
+            transform: scale(0.9) translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            font-size: 1.5rem;
+            color: #a13360;
+            box-shadow: 0 10px 25px #ffb8cf;
+            word-break: break-word;
+        }
+
+        .secret-message.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: all;
+        }
+
+        .secret-message p {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .secret-message a {
+            color: #b71e5c;
+            background: #ffeef4;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 2px solid #ff98bb;
+            transition: all 0.2s;
+            display: inline-block;
+            margin: 10px auto 0;
+            font-size: 1.4rem;
+            word-break: break-word;
+            max-width: 100%;
+        }
+
+        .secret-message a:active {
+            background: #ffdae9;
+            border-color: #ff3f7a;
+            transform: scale(0.98);
+        }
+
+        /* disable runaway after yes */
+        .no-disabled {
+            pointer-events: none !important;
+            opacity: 0.4 !important;
+            transition: opacity 0.2s !important;
+            position: relative !important; /* back to flow */
+            transform: none !important;
+            left: auto !important;
+            top: auto !important;
+            width: auto !important;
+            box-shadow: 0 4px 0 #b35a7a !important;
+        }
+
+        /* small extra */
+        @media (max-width: 380px) {
+            .btn { font-size: 1.8rem; }
+            .secret-message { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- heart balloons floating (background) -->
+    <div class="balloon-world">
+        <svg class="heart-balloon" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 45C25 45 5 30 5 17.5C5 10 11 5 18 5C22.5 5 25 8.5 25 8.5C25 8.5 27.5 5 32 5C39 5 45 10 45 17.5C45 30 25 45 25 45Z" fill="#ff4d6d" stroke="#fff0f5" stroke-width="2"/>
+            <circle cx="25" cy="48" r="5" fill="#ffe2f0" stroke="#ffa5c3" stroke-width="2"/>
+            <line x1="25" y1="48" x2="25" y2="55" stroke="#ffb3c6" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <svg class="heart-balloon" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 45C25 45 5 30 5 17.5C5 10 11 5 18 5C22.5 5 25 8.5 25 8.5C25 8.5 27.5 5 32 5C39 5 45 10 45 17.5C45 30 25 45 25 45Z" fill="#ff8aa1" stroke="#fff" stroke-width="2"/>
+            <circle cx="25" cy="48" r="5" fill="#ffccdd" stroke="#ff8aa1" stroke-width="2"/>
+            <line x1="25" y1="48" x2="25" y2="55" stroke="#ffa5b8" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <svg class="heart-balloon" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 45C25 45 5 30 5 17.5C5 10 11 5 18 5C22.5 5 25 8.5 25 8.5C25 8.5 27.5 5 32 5C39 5 45 10 45 17.5C45 30 25 45 25 45Z" fill="#ffb3c6" stroke="#ffeef4" stroke-width="2"/>
+            <circle cx="25" cy="48" r="5" fill="#ffe2f0" stroke="#ffb3c6" stroke-width="2"/>
+            <line x1="25" y1="48" x2="25" y2="55" stroke="#ffb3c6" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <svg class="heart-balloon" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 45C25 45 5 30 5 17.5C5 10 11 5 18 5C22.5 5 25 8.5 25 8.5C25 8.5 27.5 5 32 5C39 5 45 10 45 17.5C45 30 25 45 25 45Z" fill="#ff6b8b" stroke="#fff" stroke-width="2"/>
+            <circle cx="25" cy="48" r="5" fill="#ffe2f0" stroke="#ff6b8b" stroke-width="2"/>
+            <line x1="25" y1="48" x2="25" y2="55" stroke="#ff9eb6" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <svg class="heart-balloon" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 45C25 45 5 30 5 17.5C5 10 11 5 18 5C22.5 5 25 8.5 25 8.5C25 8.5 27.5 5 32 5C39 5 45 10 45 17.5C45 30 25 45 25 45Z" fill="#ff99b4" stroke="#fff0f7" stroke-width="2"/>
+            <circle cx="25" cy="48" r="5" fill="#ffe2f0" stroke="#ff99b4" stroke-width="2"/>
+            <line x1="25" y1="48" x2="25" y2="55" stroke="#ff99b4" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <svg class="heart-balloon" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 45C25 45 5 30 5 17.5C5 10 11 5 18 5C22.5 5 25 8.5 25 8.5C25 8.5 27.5 5 32 5C39 5 45 10 45 17.5C45 30 25 45 25 45Z" fill="#ff7f9f" stroke="#fff" stroke-width="2"/>
+            <circle cx="25" cy="48" r="5" fill="#ffe2f0" stroke="#ff7f9f" stroke-width="2"/>
+            <line x1="25" y1="48" x2="25" y2="55" stroke="#ffb0c3" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <main class="valentine-card">
+        <h1 class="question">
+            Will you be my <span>💗</span> Valentine?
+        </h1>
+
+        <div class="button-panel">
+            <button class="btn btn-yes" id="yesBtn">YES 💖</button>
+            <button class="btn btn-no" id="noBtn">no 💔</button>
+        </div>
+
+        <!-- hidden message, revealed on YES -->
+        <div id="secretMsg" class="secret-message">
+            <p>Why were you saying no? :((</p>
+            <p>if you love me go to this link</p>
+            <a href="https://hushed-violet-7ife4xbma0.edgeone.app/" target="_blank" rel="noopener noreferrer">💘 tap here 💘</a>
+        </div>
+    </main>
+
+    <script>
+        (function() {
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const secretMsg = document.getElementById('secretMsg');
+            let isYesClicked = false;
+
+            // ---- MOBILE OPTIMIZED RUNAWAY ----
+            // uses both touchstart and mousedown/mouseenter to move away
+            function moveNoButtonAway(e) {
+                if (isYesClicked) return;
+                e?.preventDefault();   // crucial for mobile to stop any ghost tap
+                e?.stopPropagation?.();
+
+                const btn = noBtn;
+                const winW = window.innerWidth;
+                const winH = window.innerHeight;
+                const btnRect = btn.getBoundingClientRect();
+                const btnW = btnRect.width;
+                const btnH = btnRect.height;
+
+                // safe margin 15px
+                const margin = 15;
+                let newLeft = Math.random() * (winW - btnW - margin * 2) + margin;
+                let newTop = Math.random() * (winH - btnH - margin * 2) + margin;
+
+                // apply fixed position with smooth class
+                btn.style.position = 'fixed';
+                btn.style.left = newLeft + 'px';
+                btn.style.top = newTop + 'px';
+                btn.style.zIndex = '9999';
+                btn.classList.add('btn-no-runaway');
+            }
+
+            // event listeners for both mouse and touch (mobile)
+            noBtn.addEventListener('touchstart', function(e) {
+                // For mobile, move on first touch so it runs away before click
+                if (!isYesClicked) {
+                    e.preventDefault();
+                    moveNoButtonAway(e);
+                }
+            }, { passive: false });
+
+            noBtn.addEventListener('mousedown', function(e) {
+                if (!isYesClicked) {
+                    e.preventDefault();
+                    moveNoButtonAway(e);
+                }
+            });
+
+            // additional: also on mouseenter for desktop, but we keep it similar
+            noBtn.addEventListener('mouseenter', function(e) {
+                if (!isYesClicked) {
+                    e.preventDefault();
+                    moveNoButtonAway(e);
+                }
+            });
+
+            // if they manage to click (or tap) the no button after it moved, still runaway again + prevent
+            noBtn.addEventListener('click', function(e) {
+                if (!isYesClicked) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    moveNoButtonAway(e);
+                }
+            });
+
+            // ---- YES BUTTON ----
+            yesBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (isYesClicked) return;
+                isYesClicked = true;
+
+                // disable no button, reset position to relative, remove event listeners basically
+                noBtn.style.pointerEvents = 'none';
+                noBtn.style.opacity = '0.5';
+                noBtn.style.position = 'relative';
+                noBtn.style.left = 'auto';
+                noBtn.style.top = 'auto';
+                noBtn.style.zIndex = 'auto';
+                noBtn.classList.remove('btn-no-runaway');
+                noBtn.classList.add('no-disabled'); // extra class
+
+                // show secret message
+                secretMsg.classList.add('show');
+
+                // optional: also reset any fixed styles left
+            });
+
+            // reset runaway if no button was left fixed after orientation change etc.
+            window.addEventListener('resize', function() {
+                if (!isYesClicked && noBtn.style.position === 'fixed') {
+                    const btn = noBtn;
+                    const winW = window.innerWidth;
+                    const winH = window.innerHeight;
+                    const btnW = btn.offsetWidth;
+                    const btnH = btn.offsetHeight;
+                    let left = parseFloat(btn.style.left) || 0;
+                    let top = parseFloat(btn.style.top) || 0;
+
+                    left = Math.max(15, Math.min(left, winW - btnW - 15));
+                    top = Math.max(15, Math.min(top, winH - btnH - 15));
+
+                    btn.style.left = left + 'px';
+                    btn.style.top = top + 'px';
+                }
+            });
+
+            // ensure no button is static on page load
+            window.addEventListener('load', function() {
+                noBtn.style.position = 'relative';
+                noBtn.style.left = 'auto';
+                noBtn.style.top = 'auto';
+                noBtn.style.pointerEvents = 'auto';
+                noBtn.style.opacity = '1';
+                noBtn.classList.remove('no-disabled', 'btn-no-runaway');
+                isYesClicked = false; // ensure if reload
+                secretMsg.classList.remove('show');
+            });
+
+            // Fix possible stuck fixed after orientation change (force re-evaluate)
+            window.addEventListener('orientationchange', function() {
+                setTimeout(() => {
+                    if (!isYesClicked && noBtn.style.position === 'fixed') {
+                        moveNoButtonAway(); // re-position safely
+                    }
+                }, 50);
+            });
+        })();
+    </script>
+</body>
+</html>
